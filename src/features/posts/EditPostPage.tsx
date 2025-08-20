@@ -1,6 +1,6 @@
 import { useNavigate, useParams } from "react-router-dom"
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
-import { postUpdate, selectPost } from "./postSlice";
+import { postUpdate, postUpdateRequest, selectPost } from "./postSlice";
 import type React from "react";
 
 
@@ -39,24 +39,28 @@ const EditPost = () => {
 
         const title = elements.title.value;
         const discription = elements.discription.value
+        
 
         if (title && discription) {
-            dispatch(postUpdate({id: posts.id, title: title, discription: discription}))
-            navigate(`/posts/${posts.id}`)
+            dispatch(postUpdateRequest({id: posts.id, title: title, discription: discription!}))
+            // navigate(`/posts/${posts.id}`)
         }
     }
 
 
     return <section>
         <h1>Edit current post</h1>
+        {!posts.allow_to_update && (
+            <h1 style={{color:'red', marginBottom:'1rem'}}>{posts.text_message}</h1>
+        ) }
         <form onSubmit={handeSubmit}>
             <label htmlFor="title">Title:</label><input id="title" type="text" 
             defaultValue={posts.title}
-            name="postTitle" required/>
-            <label htmlFor="discription">Discription:</label><input id="discription"  type="text" 
-            name='postContent' defaultValue={posts.discription} required/>
+            name="title" required/>
+            <label htmlFor="discription">Discription:</label><textarea id="discription" 
+            name='discription' defaultValue={posts.discription} required/>
+            <button type="submit">Save your changes</button>
         </form>
-        <button type="submit">Save your changes</button>
     </section>
 }
 

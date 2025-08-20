@@ -1,4 +1,4 @@
-import { createSlice, nanoid } from "@reduxjs/toolkit"
+import { createAction, createSlice, nanoid } from "@reduxjs/toolkit"
 import type  { PayloadAction } from "@reduxjs/toolkit"
 import type { RootState } from "../../app/store"
 
@@ -12,11 +12,13 @@ export interface Post {
     id: string,
     title: string,
     discription?: string,
-    user: string
-    reactions: Reaction
+    user: string,
+    reactions: Reaction,
+    allow_to_update: boolean,
+    text_message: string,
 }
 
-type PickUpdate = Pick<Post, 'title' | 'discription' | 'id'>
+export type PickUpdate = Pick<Post, 'title' | 'discription' | 'id'>
 type DeleteThisPost = Pick<Post, 'id'>
 
 const initialReaction: Reaction = {
@@ -28,10 +30,9 @@ const initialReaction: Reaction = {
 export type ReactionName = keyof Reaction
 
 const initialState: Post[] = [
-    {id: '1', title: 'Footbal', discription: 'My fovarite Club is Real Madrid', user: '1', reactions: initialReaction},
-    {id: '2', title: 'Hookey', discription: 'My  fovarity player Ovechkin', user: '2', reactions: initialReaction},
+    {id: '1', title: 'Footbal', discription: 'My fovarite Club is Real Madrid', user: '1', reactions: initialReaction, allow_to_update: true, text_message: ''},
+    {id: '2', title: 'Hookey', discription: 'My  fovarity player Ovechkin', user: '2', reactions: initialReaction, allow_to_update: true, text_message: ''},
 ]
-
 
 const PostSlice = createSlice({
     name: 'posts',
@@ -45,15 +46,19 @@ const PostSlice = createSlice({
                 return {
                     payload: {
                         id: nanoid(), title, discription, user: userId,
-                        reactions: initialReaction
+                        reactions: initialReaction, allow_to_update: true,
+                        text_message: ''
                     }
                 }
             }
         },
         postUpdate(state, action: PayloadAction<PickUpdate>) {
             const {id, title, discription} = action.payload;
+            
             const existingPost = state.find(post => post.id === id) 
-            if (existingPost) {
+            console.log(existingPost);
+            
+            if (existingPost && existingPost.allow_to_update) {
                 existingPost.title = title,
                 existingPost.discription = discription
             }
@@ -78,14 +83,31 @@ const PostSlice = createSlice({
             if (needing_post) {
                 needing_post.reactions[reaciton]--
             }
+        },
+        postUpdateisAuthor(state, action: PayloadAction<{postId: string, isauthor: boolean, text_message: string}>) {
+            const {postId, isauthor, text_message} = action.payload
+            console.log(text_message);
+            
+            const current_post = state.find(post => post.id === postId);
+            if (current_post) {
+                current_post.allow_to_update = isauthor,
+                current_post.text_message = text_message
+            }
+        },
+        postUpdateRequest(state, action: PayloadAction<PickUpdate>) {
+
         }
     }
 })
 
 export default PostSlice.reducer
 
-export const { postAdd, postUpdate, postDelete, postReactionAdd, postReactionRemove } = PostSlice.actions
+export const { postAdd, postUpdate, postDelete, postReactionAdd, postReactionRemove, postUpdateisAuthor,
+    postUpdateRequest
+} = PostSlice.actions
 
+
+export type RootAction = ReturnType<typeof PostSlice.actions[keyof typeof PostSlice.actions]>
 
 export const selectAllPosts = (state: RootState) => state.posts
 

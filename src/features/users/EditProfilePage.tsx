@@ -33,7 +33,7 @@ const EditProfile = () => {
         const {elements} = e.currentTarget
 
         const age = Number(elements.age.value);
-        const city = elements.age.value;
+        const city = elements.city.value;
         const discription = elements.discription.value;
         const hobby = elements.hobby.value
 

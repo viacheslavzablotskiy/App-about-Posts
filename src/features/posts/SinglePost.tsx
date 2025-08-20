@@ -29,8 +29,8 @@ const SinglePost = () => {
                 <PostAuthor userId={post.user}/>
             </div>
             <ReactionButton post={post}/>
-            {canEdit &&  (<Link to={`/editPost/${post.id}`}>
-            Edit</Link>)}
+            <Link to={`/editPost/${post.id}`}>
+            Edit</Link>
         </section>
     )
 }
